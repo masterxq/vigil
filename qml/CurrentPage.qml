@@ -74,7 +74,7 @@ Kirigami.Page {
             series: Live
             unit: page.unit
             interactive: false
-            minSpan: 60000
+            minSpan: 5 * 60000
             Component.onCompleted: showLast(5 * 60000)
         }
 

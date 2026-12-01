@@ -59,5 +59,7 @@ private:
 };
 
 uint8_t parseStatus(const QByteArray &text);
+// Name of the handler of an interrupt in /proc/interrupts.
+QByteArray irqName(int irq);
 
 } // namespace vigil

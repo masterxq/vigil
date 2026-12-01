@@ -3,6 +3,7 @@
 #include "record.h"
 
 #include <QDir>
+#include <QFile>
 #include <cerrno>
 #include <cstdlib>
 #include <fcntl.h>
@@ -154,7 +155,9 @@ void Sysfs::rescanWakeupSources()
         WakeupSource s;
         if (!readText(d + "/name", &s.name))
             continue;
-        s.countPath = d + "/event_count";
+        // wakeup_count counts the events that could abort or end a system
+        // sleep, event_count also those while the system was busy anyway.
+        s.countPath = d + "/wakeup_count";
         m_wakeup.append(s);
     }
 }
@@ -215,6 +218,27 @@ uint8_t parseStatus(const QByteArray &text)
     if (text == "Full")
         return StatusFull;
     return StatusUnknown;
+}
+
+} // namespace vigil
+
+namespace vigil {
+
+QByteArray irqName(int irq)
+{
+    QFile f(QString::fromLocal8Bit(sysfsRoot() + "/proc/interrupts"));
+    if (irq < 0 || !f.open(QIODevice::ReadOnly))
+        return {};
+    const QByteArray prefix = QByteArray::number(irq) + ':';
+    const QList<QByteArray> lines = f.readAll().split('\n');
+    for (const QByteArray &line : lines) {
+        const QByteArray l = line.trimmed();
+        if (!l.startsWith(prefix))
+            continue;
+        const QList<QByteArray> fields = l.simplified().split(' ');
+        return fields.isEmpty() ? QByteArray() : fields.last();
+    }
+    return {};
 }
 
 } // namespace vigil

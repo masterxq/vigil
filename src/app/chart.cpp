@@ -370,8 +370,10 @@ void Chart::paint(QPainter *p)
         else
             fmt = QStringLiteral("HH:mm");
         p->setPen(m_text);
-        p->drawText(QRectF(x - labelPx / 2, r.bottom() + 3, labelPx, fm.height()), Qt::AlignHCenter | Qt::AlignTop,
-                    dt.toString(fmt));
+        const QString label = dt.toString(fmt);
+        const double lw = fm.horizontalAdvance(label);
+        const double lx = std::clamp(x - lw / 2, 0.0, width() - lw);
+        p->drawText(QRectF(lx, r.bottom() + 3, lw + 1, fm.height()), Qt::AlignLeft | Qt::AlignTop, label);
     }
 
     // Data: range band and mean line.

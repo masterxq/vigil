@@ -172,7 +172,7 @@ void Sampler::sample(uint16_t flags)
                 rose.append({d, it.key()});
         }
         std::sort(rose.begin(), rose.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
-        QByteArray names;
+        QByteArray names = irqName(w.wakeupIrq);
         for (const auto &p : rose) {
             if (!names.isEmpty())
                 names += ',';

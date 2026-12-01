@@ -50,7 +50,6 @@ void LiveSeries::sample()
             iv.dqUah = int32_t(m_ma * double(iv.durationMs) / 3600.0);
             iv.kind = Interval::Awake;
             iv.flags = m_external ? Interval::External : 0;
-            iv.brightness = 1000;
             m_iv.append(iv);
             const qint64 keep = now - qint64(window()) * 1000;
             int drop = 0;
