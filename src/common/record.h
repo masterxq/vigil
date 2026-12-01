@@ -50,8 +50,8 @@ struct WakeRecord {
     int64_t asleepMs;    // since the suspend Record
     int32_t wakeupIrq;   // /sys/power/pm_wakeup_irq, -1 if unknown
     uint32_t reserved;
-    char sources[32];    // handler of the wakeup interrupt, then the wakeup sources whose
-                         // wakeup count rose; comma separated, NUL padded
+    char sources[32];    // handler of the wakeup interrupt, then the device wakeup sources
+                         // whose event count rose; comma separated, NUL padded
 };
 static_assert(sizeof(WakeRecord) == 64, "WakeRecord layout is part of the file format");
 

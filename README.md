@@ -31,8 +31,8 @@ a memory write. The ring holds 30 days at the sampling interval of the awake sys
 the service stops (shutdown), new records are appended to `/var/lib/vigil`; after boot the ring is filled from there.
 The application maps the ring read-only. A crash loses at most the records since the last daily write.
 
-Wake events (the wakeup sources whose event count rose across a sleep, and `/sys/power/pm_wakeup_irq` where
-available) go into a second ring of the same kind.
+Wake events (the handler of `/sys/power/pm_wakeup_irq` where available and the wakeup sources of devices whose
+event count rose across a sleep) go into a second ring of the same kind.
 
 ## Application
 

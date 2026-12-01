@@ -152,12 +152,12 @@ void Sysfs::rescanWakeupSources()
     const QByteArray w = sysfsRoot() + "/sys/class/wakeup";
     for (const QString &e : entries(w)) {
         const QByteArray d = w + '/' + e.toLocal8Bit();
+        // Only sources of devices: wakelocks without a device (e.g. those of
+        // a Wi-Fi driver) count events around every suspend and resume.
         WakeupSource s;
-        if (!readText(d + "/name", &s.name))
+        if (!exists(d + "/device") || !readText(d + "/name", &s.name))
             continue;
-        // wakeup_count counts the events that could abort or end a system
-        // sleep, event_count also those while the system was busy anyway.
-        s.countPath = d + "/wakeup_count";
+        s.countPath = d + "/event_count";
         m_wakeup.append(s);
     }
 }
