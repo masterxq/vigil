@@ -5,7 +5,10 @@ After=dbus.service systemd-logind.service
 
 [Service]
 ExecStart=@CMAKE_INSTALL_FULL_LIBEXECDIR@/vigild
-DynamicUser=yes
+# Reads world-readable sysfs files and talks to logind; root only for the
+# directories, without any capability.
+CapabilityBoundingSet=
+AmbientCapabilities=
 RuntimeDirectory=vigil
 RuntimeDirectoryMode=0755
 RuntimeDirectoryPreserve=yes
@@ -15,6 +18,16 @@ ProtectHome=yes
 PrivateTmp=yes
 PrivateNetwork=yes
 NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
 RestrictAddressFamilies=AF_UNIX
 MemoryDenyWriteExecute=yes
 TimeoutStopSec=20

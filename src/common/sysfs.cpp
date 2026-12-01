@@ -74,11 +74,15 @@ static bool exists(const QByteArray &path)
     return ::access(path.constData(), F_OK) == 0;
 }
 
+// The MT6360 ADC driver reports its scale in uV and uA per LSB, not in the
+// mV and mA of the IIO ABI.
 static IioChannel iioChannel(const QByteArray &dev, const char *base, double defaultScale)
 {
     IioChannel c;
     c.raw = dev + '/' + base + "_raw";
-    if (!readDouble(dev + '/' + base + "_scale", &c.scale))
+    if (readDouble(dev + '/' + base + "_scale", &c.scale))
+        c.scale /= 1000.0;
+    else
         c.scale = defaultScale;
     if (!readDouble(dev + '/' + base + "_offset", &c.offset))
         c.offset = 0;
