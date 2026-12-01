@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Vigil
+GenericName=System Monitor
+GenericName[de]=Systemmonitor
+Comment=Battery current and energy over time
+Comment[de]=Akkustrom und Energie im Verlauf
+Exec=vigil
+Icon=io.github.masterxq.Vigil
+Categories=Qt;KDE;System;Monitor;
+Keywords=battery;power;current;energy;sleep;
+Keywords[de]=Akku;Strom;Leistung;Energie;Schlaf;
+X-KDE-FormFactor=desktop;tablet;handset;

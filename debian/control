@@ -1,0 +1,20 @@
+Source: vigil
+Section: utils
+Priority: optional
+Maintainer: masterxq <masterxq@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), cmake, gettext, qt6-base-dev, qt6-declarative-dev, libkf6i18n-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: vigil
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, qml6-module-org-kde-kirigami, qml6-module-qtquick-controls,
+ qml6-module-qtquick-layouts, qml6-module-qtquick-templates, qml6-module-qtqml-workerscript,
+ qml6-module-qtquick-window
+Description: battery current and energy history for Linux phones
+ A service (vigild) records the charge counter of the battery fuel gauge into
+ a ring buffer in memory, including a sample right before and after every
+ system sleep, and writes it to disk once a day and at shutdown. The Kirigami
+ application shows the live battery current and a zoomable history of the
+ average current or power, with sleep, display and cable periods and the
+ charge drawn from or put into the battery over any range.

@@ -1,0 +1,23 @@
+[Unit]
+Description=Vigil battery history
+Documentation=https://github.com/masterxq/vigil
+After=dbus.service systemd-logind.service
+
+[Service]
+ExecStart=@CMAKE_INSTALL_FULL_LIBEXECDIR@/vigild
+DynamicUser=yes
+RuntimeDirectory=vigil
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+StateDirectory=vigil
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+MemoryDenyWriteExecute=yes
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target
