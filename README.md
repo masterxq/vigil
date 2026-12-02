@@ -21,7 +21,8 @@ Limits:
   too.
 - The result is as accurate as the fuel gauge's calibration.
 - Driver requirements: a `Battery` power supply with `charge_counter` (µAh, continuous across sleep, positive
-  into the battery), `current_now`, `voltage_now`; optional `temp`, `capacity`, `status`.
+  into the battery), `current_now`, `voltage_now`; optional `temp`, `capacity`, `status`. Tested only on the
+  Motorola Moto G60s with mainline Linux.
 
 ## Storage
 
