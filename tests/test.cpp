@@ -6,6 +6,8 @@
 #include "store.h"
 
 #include <QCoreApplication>
+#include <QFile>
+#include <QFileInfo>
 #include <QTemporaryDir>
 #include <cmath>
 #include <cstdio>
@@ -104,6 +106,38 @@ static void testStore(const QString &dir)
     }
 }
 
+// Two store files joined (a restored state directory): the second header starts a new run of records.
+static void testJoinedStore(const QString &dir)
+{
+    const QString path = dir + QStringLiteral("/j.log");
+    Store store(path, sizeof(Record), 100);
+    Ring a;
+    CHECK(a.create(dir + QStringLiteral("/ja.ring"), sizeof(Record), 100));
+    for (int i = 0; i < 3; ++i) {
+        Record r = rec(i * 1000, i);
+        a.append(&r);
+    }
+    CHECK(store.flush(&a));
+    QFile f(path);
+    CHECK(f.open(QIODevice::ReadOnly));
+    const QByteArray one = f.readAll();
+    f.close();
+    CHECK(f.open(QIODevice::WriteOnly | QIODevice::Append));
+    f.write(one);
+    f.close();
+    Ring b;
+    CHECK(b.create(dir + QStringLiteral("/jb.ring"), sizeof(Record), 100));
+    CHECK(store.load(&b));
+    CHECK(b.written() == 6);
+    QByteArray data;
+    b.read(0, 6, &data);
+    const auto *r = reinterpret_cast<const Record *>(data.constData());
+    CHECK(data.size() == 6 * qsizetype(sizeof(Record)));
+    CHECK(r[2].chargeUah == 2 && r[3].chargeUah == 0 && r[5].chargeUah == 2);
+    // the file was written anew: one header, six records
+    CHECK(QFileInfo(path).size() == one.size() + 3 * qint64(sizeof(Record)));
+}
+
 static void testHistory(const QString &dir)
 {
     qputenv("VIGIL_RUN_DIR", dir.toLocal8Bit());
@@ -158,6 +192,7 @@ int main(int argc, char **argv)
     QTemporaryDir dir;
     testRing(dir.path());
     testStore(dir.path());
+    testJoinedStore(dir.path());
     testHistory(dir.path());
     if (failures)
         std::fprintf(stderr, "%d checks failed\n", failures);

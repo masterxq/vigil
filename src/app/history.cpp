@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "history.h"
 
+#include <QDateTime>
+
 #include <QDir>
 #include <cmath>
 
@@ -80,6 +82,11 @@ void History::update()
 void History::append(const Record &b)
 {
     ++m_records;
+    // A record from the future (a damaged file) would hide everything after it.
+    if (b.realtimeMs <= 0 || b.realtimeMs > QDateTime::currentMSecsSinceEpoch() + 86400000) {
+        m_havePrev = false;
+        return;
+    }
     if (!m_havePrev) {
         m_prev = b;
         m_havePrev = true;

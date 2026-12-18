@@ -5,6 +5,7 @@
 
 #include "ring.h"
 
+#include <QByteArray>
 #include <QString>
 
 namespace vigil {
@@ -20,6 +21,8 @@ public:
     bool flush(Ring *ring) const;
 
 private:
+    QByteArray records(bool *clean) const;
+    bool write(const QByteArray &data) const;
     bool compact() const;
 
     QString m_path;

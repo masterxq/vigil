@@ -31,21 +31,61 @@ Store::Store(const QString &path, uint32_t recordSize, uint64_t keep)
 {
 }
 
-bool Store::load(Ring *ring) const
+// The records of the file. A file header that appears again in the middle (two files joined, as a restore of
+// the state directory did) starts a new run of records there; without that every record after it would be read
+// shifted. clean tells whether the file is one header followed by whole records.
+QByteArray Store::records(bool *clean) const
 {
+    *clean = true;
     QFile f(m_path);
     if (!f.open(QIODevice::ReadOnly))
-        return false;
-    if (f.read(kHeaderSize) != header(m_recordSize)) {
+        return {};
+    const QByteArray head = header(m_recordSize);
+    const QByteArray all = f.readAll();
+    if (!all.startsWith(head)) {
         qWarning("%s: unknown format, not loaded", qPrintable(m_path));
-        return false;
+        return {};
     }
-    const qint64 records = (f.size() - kHeaderSize) / m_recordSize;
-    const qint64 n = std::min<qint64>(records, qint64(std::min(m_keep, ring->capacity())));
-    if (!f.seek(kHeaderSize + (records - n) * m_recordSize))
+    QByteArray out;
+    qsizetype pos = kHeaderSize;
+    while (pos < all.size()) {
+        qsizetype next = all.indexOf(head, pos);
+        if (next < 0)
+            next = all.size();
+        else
+            *clean = false;
+        const qsizetype whole = (next - pos) / m_recordSize * m_recordSize;
+        if (whole != next - pos)
+            *clean = false;
+        out.append(all.constData() + pos, whole);
+        pos = next + (next < all.size() ? kHeaderSize : 0);
+    }
+    return out;
+}
+
+bool Store::write(const QByteArray &data) const
+{
+    QSaveFile out(m_path);
+    if (!out.open(QIODevice::WriteOnly))
         return false;
-    const QByteArray data = f.read(n * m_recordSize);
-    for (qint64 i = 0; i + 1 <= qint64(data.size() / m_recordSize); ++i)
+    out.write(header(m_recordSize));
+    out.write(data);
+    return out.commit();
+}
+
+bool Store::load(Ring *ring) const
+{
+    if (!QFile::exists(m_path))
+        return false;
+    bool clean = true;
+    QByteArray data = records(&clean);
+    const qint64 n = std::min<qint64>(data.size() / m_recordSize, qint64(std::min(m_keep, ring->capacity())));
+    data = data.right(n * m_recordSize);
+    if (!clean) {
+        qWarning("%s: joined files, written anew with %lld records", qPrintable(m_path), static_cast<long long>(n));
+        write(data);
+    }
+    for (qint64 i = 0; i < n; ++i)
         ring->append(data.constData() + i * m_recordSize);
     ring->setFlushed(ring->written());
     return true;
@@ -94,18 +134,10 @@ bool Store::flush(Ring *ring) const
 
 bool Store::compact() const
 {
-    QFile in(m_path);
-    if (!in.open(QIODevice::ReadOnly))
-        return false;
-    const qint64 records = (in.size() - kHeaderSize) / m_recordSize;
-    const qint64 n = std::min<qint64>(records, qint64(m_keep));
-    in.seek(kHeaderSize + (records - n) * m_recordSize);
-    QSaveFile out(m_path);
-    if (!out.open(QIODevice::WriteOnly))
-        return false;
-    out.write(header(m_recordSize));
-    out.write(in.read(n * m_recordSize));
-    return out.commit();
+    bool clean = true;
+    const QByteArray data = records(&clean);
+    const qint64 n = std::min<qint64>(data.size() / m_recordSize, qint64(m_keep));
+    return write(data.right(n * m_recordSize));
 }
 
 } // namespace vigil
